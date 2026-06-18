@@ -1,0 +1,12 @@
+# yotofy configuration
+# Copy this file to the location printed by `yotofy status` and fill in your credentials.
+# All values can also be set as environment variables (see README for names).
+
+[spotify]
+# From https://developer.spotify.com/dashboard — create an app and copy the credentials.
+client_id = ""
+client_secret = ""
+
+[yoto]
+# Yoto developer client id — see https://yoto.dev/api/ for how to register.
+client_id = ""
