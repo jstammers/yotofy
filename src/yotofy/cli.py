@@ -95,6 +95,8 @@ def export(
     ] = False,
 ) -> None:
     """Export a Spotify playlist to a new Yoto MYO playlist."""
+    import asyncio
+
     from yotofy.config import Settings
     from yotofy.pipeline import export_playlist
     from yotofy.yoto import auth
@@ -108,7 +110,9 @@ def export(
 
     yoto_client = YotoClient(token_provider)
     work = workdir or (settings.data_dir / "downloads")
-    export_playlist(playlist_name, audio_source, yoto_client, work, dry_run=dry_run)
+    asyncio.run(
+        export_playlist(playlist_name, audio_source, yoto_client, work, dry_run=dry_run)
+    )
 
 
 @app.command()

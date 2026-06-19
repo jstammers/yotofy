@@ -16,17 +16,17 @@ if TYPE_CHECKING:
 
 
 class YotoClientProtocol(Protocol):
-    def upload_audio(self, path: Path) -> TranscodeResult: ...
-    def create_content(
+    async def upload_audio(self, path: Path) -> TranscodeResult: ...
+    async def create_content(
         self, title: str, results: list[TranscodeResult], cover_sha: str | None = None
     ) -> str: ...
-    def upload_cover_image(self, image_url: str) -> str | None: ...
+    async def upload_cover_image(self, image_url: str) -> str | None: ...
 
 
 _console = Console()
 
 
-def export_playlist(
+async def export_playlist(
     name: str,
     source: AudioSource,
     yoto_client: YotoClientProtocol,
@@ -65,7 +65,7 @@ def export_playlist(
         task = progress.add_task("Uploading…", total=len(downloaded))
         for dt in downloaded:
             progress.update(task, description=f"Uploading {dt.path.name}…")
-            result = yoto_client.upload_audio(dt.path)
+            result = await yoto_client.upload_audio(dt.path)
             result.track = dt
             results.append(result)
             progress.advance(task)
@@ -75,9 +75,9 @@ def export_playlist(
     cover_sha: str | None = None
     if playlist.cover_url:
         _console.print("Uploading cover image…")
-        cover_sha = yoto_client.upload_cover_image(playlist.cover_url)
+        cover_sha = await yoto_client.upload_cover_image(playlist.cover_url)
 
     _console.print("[bold]Creating Yoto playlist…[/bold]")
-    content_id = yoto_client.create_content(playlist.name, results, cover_sha)
+    content_id = await yoto_client.create_content(playlist.name, results, cover_sha)
     _console.print(f"[green]Done![/green] Content id: [bold]{content_id}[/bold]")
     return content_id

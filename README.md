@@ -32,22 +32,30 @@ uv tool install yotofy
 
 ## Setup
 
-### 1. Spotify credentials
+### 1. Create a Spotify app
 
-Create a Spotify app at <https://developer.spotify.com/dashboard> and note the **Client ID** and **Client Secret**. Set the redirect URI to `http://localhost:8080`.
+1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and log in.
+2. Click **Create app** and fill in a name and description.
+3. Under **Redirect URIs**, add exactly: `http://127.0.0.1:8080/callback`
+4. Save and note your **Client ID** and **Client Secret** from the app settings page.
 
-### 2. Yoto credentials
+### 2. Create a Yoto developer app
 
-Register as a Yoto developer at <https://yoto.dev/api/> to obtain a **Client ID**.
+1. Go to the [Yoto Developer Dashboard](https://dashboard.yoto.dev/) and sign in with your Yoto account.
+2. Create a new application (Public Client type).
+3. Under **Allowed Callback URLs**, add exactly: `http://127.0.0.1:8787/callback`
+4. Note your **Client ID**.
+
+> **Note:** No client secret is needed for the Yoto app — it uses OAuth2 with PKCE, which is designed for public clients.
 
 ### 3. Configure yotofy
 
 Write credentials to the config file:
 
 ```bash
-yotofy config set spotify.client_id   YOUR_SPOTIFY_CLIENT_ID
+yotofy config set spotify.client_id     YOUR_SPOTIFY_CLIENT_ID
 yotofy config set spotify.client_secret YOUR_SPOTIFY_CLIENT_SECRET
-yotofy config set yoto.client_id      YOUR_YOTO_CLIENT_ID
+yotofy config set yoto.client_id        YOUR_YOTO_CLIENT_ID
 ```
 
 Or open the config file directly in your `$EDITOR`:
@@ -56,7 +64,7 @@ Or open the config file directly in your `$EDITOR`:
 yotofy config edit
 ```
 
-The config file lives at the platform default (shown by `yotofy status`), but you can override the path with `--config` or the `YOTOFY_CONFIG` environment variable.
+The config file lives at the platform default location (shown by `yotofy status`), but you can override the path with `--config` or the `YOTOFY_CONFIG` environment variable.
 
 #### Environment variables
 
@@ -74,7 +82,7 @@ Every config value can be set via an environment variable instead of the TOML fi
 yotofy login
 ```
 
-This runs the OAuth2 device authorization flow — yotofy prints a URL and a short code. Open the URL in a browser, enter the code, and your tokens are cached locally.
+This opens your browser to the Yoto login page. After you sign in, Yoto redirects back to a local server on port 8787 and your tokens are cached automatically. Keep the terminal open until the login completes.
 
 ## Usage
 

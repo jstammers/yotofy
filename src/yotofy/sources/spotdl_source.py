@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from typing import TYPE_CHECKING
@@ -49,18 +50,25 @@ class SpotDLSource:
             sys.executable,
             "-m",
             "spotdl",
-            "download",
-            playlist_url,
-            "--output",
-            str(dest),
             "--client-id",
             self._client_id,
             "--client-secret",
             self._client_secret,
+            "download",
+            playlist_url,
+            "--output",
+            str(dest),
             "--format",
             "mp3",
+            "--overwrite",
+            "skip",
         ]
-        result = subprocess.run(cmd, capture_output=False, check=False)
+        env = {
+            **os.environ,
+            "SPOTIPY_CLIENT_ID": self._client_id,
+            "SPOTIPY_CLIENT_SECRET": self._client_secret,
+        }
+        result = subprocess.run(cmd, check=False, env=env)
         if result.returncode != 0:
             raise RuntimeError(f"spotDL exited with code {result.returncode}")
 
@@ -81,7 +89,7 @@ class SpotDLSource:
             auth_manager=SpotifyOAuth(
                 client_id=self._client_id,
                 client_secret=self._client_secret,
-                redirect_uri="http://localhost:8080",
+                redirect_uri="http://127.0.0.1:8080/callback",
                 scope="playlist-read-private playlist-read-collaborative",
             )
         )
